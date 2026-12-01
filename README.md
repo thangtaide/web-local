@@ -1,3 +1,6 @@
+## Giữ chế độ ẩn giao diện khi chuyển chap — 24/11/2026
+
+Nhấn F để ẩn UI; khi chuyển chap bằng phím trái/phải hoặc nút tập trước/sau, trạng thái ẩn được giữ. Về danh sách chap thì giao diện hiện lại. Bản EXE mới đã build tại `dist/MangaReader/MangaReader.exe`; giữ toàn bộ thư mục và `_internal` cạnh EXE.
 # Manga Reader
 
 Một thư viện truyện của riêng bạn trên Windows 10/11. Manga Manager dùng Tkinter; website HTML/CSS/JavaScript thuần mở trực tiếp bằng `file://`. Không server, localhost, tài khoản, database, CDN hay Internet khi đọc. Ảnh gốc được giữ nguyên.
@@ -165,3 +168,5 @@ Nghiệm thu thủ công còn lại: EXE → chọn folder native → mở web �
 | dist/, build/, test-results/ | Sản phẩm phát sinh, không commit |
 
 Đọc [PROJECT_CONTEXT](docs/PROJECT_CONTEXT.md), [AI_HANDOFF](docs/AI_HANDOFF.md), [đặc tả đầy đủ](docs/REQUIREMENTS.md) trước khi tiếp tục. Commit theo giai đoạn test đạt, không tự push; không commit truyện/đường dẫn riêng/settings/library.js sinh.
+
+

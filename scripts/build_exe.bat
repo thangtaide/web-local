@@ -25,6 +25,8 @@ copy /y "%ROOT%\scripts\uninstall_shortcut.ps1" "%ROOT%\dist\MangaReader\uninsta
 if errorlevel 1 exit /b 1
 copy /y "%ROOT%\scripts\shortcut_native.ps1" "%ROOT%\dist\MangaReader\shortcut_native.ps1" >nul
 if errorlevel 1 exit /b 1
+copy /y "%ROOT%\scripts\allow_wifi_firewall.bat" "%ROOT%\dist\MangaReader\allow_wifi_firewall.bat" >nul
+if errorlevel 1 exit /b 1
 copy /y "%ROOT%\README.md" "%ROOT%\dist\MangaReader\README.md" >nul
 if errorlevel 1 exit /b 1
 if not exist "%ROOT%\dist\MangaReader\docs" mkdir "%ROOT%\dist\MangaReader\docs"

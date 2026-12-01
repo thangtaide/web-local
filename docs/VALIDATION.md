@@ -1,3 +1,11 @@
+## Giữ focus mode khi chuyển chap — 24/11/2026
+
+Lỗi: app router gỡ `focus-mode` trên mọi hashchange, khiến UI hiện lại khi ArrowRight/ArrowLeft hoặc nút điều hướng đổi chap. Router nay giữ trạng thái trong các route đọc hợp lệ; khi về trang truyện/thư viện, class được gỡ để giao diện hiện lại.
+
+- Edge headless thật trên website `file://`, thư viện/ảnh PNG fixture tự sinh: PASS — F ẩn UI; chuyển chap tới và lui vẫn ẩn; Escape rời reader thì UI trở lại.
+- `node --check web/js/app.js` và `reader.js`: PASS.
+- Playwright browser test `tests/test_reader.py`: chưa chạy vì không có Playwright và project `.venv`.
+- Đã build EXE tại `dist/MangaReader/MangaReader.exe` bằng PyInstaller 6.22.3/Python 3.15; native startup/close smoke PASS 1/1. Hai file JS trong `_internal` khớp hash với source.
 # Biên bản kiểm thử và giới hạn nghiệm thu
 
 ## Rebuild tại dist/MangaReader — 12/11/2026
@@ -131,3 +139,5 @@ Không còn test bắt buộc thất bại trong phạm vi môi trường đã c
 ## Git và bảo vệ dữ liệu
 
 Bảy giai đoạn có commit riêng; xem bảng AI_HANDOFF và `git log --oneline --reverse`. Hai tài liệu bàn giao được cập nhật trước từng commit. Chỉ code/README/spec/icon/tests sinh dữ liệu được theo dõi. Không commit settings.json, library.js sinh, ảnh truyện, dữ liệu riêng, dist/build/cache/log hoặc screenshot. Không push/đổi remote/xóa lịch sử. Sau commit cuối kiểm tra git status sạch; artifact ignore vẫn giữ để chạy EXE ngay.
+
+

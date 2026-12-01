@@ -1,3 +1,9 @@
+## Build EXE — 24/11/2026
+
+Đã build `dist/MangaReader/MangaReader.exe` bằng PyInstaller 6.22.3/Python 3.15.2. Native startup/close smoke PASS (1/1); JS assets trong `_internal` khớp SHA-256 với source.
+## Reader giữ trạng thái ẩn UI qua chuyển chap — 24/11/2026
+
+Sửa `web/js/app.js`: chỉ xóa `reading`/`focus-mode` khi route rời reader; chuyển chap hợp lệ giữ nguyên lựa chọn F. Regression thêm vào `tests/test_reader.py`. Browser smoke file:// với Edge thật PASS cả bốn điều kiện (F ẩn, chap kế tiếp, chap trước, rời reader reset). `node --check` cho hai JS PASS. Không có Playwright/.venv trong môi trường nên unittest browser chính thức chưa chạy. Đã build lại EXE bằng PyInstaller 6.22.3/Python 3.15 vào `dist/MangaReader`; native EXE smoke PASS 1/1, hai asset `app.js`/`reader.js` trong bundle khớp SHA-256 với source.
 # Bàn giao AI
 
 ## Build tại đường dẫn cố định — 12/11/2026
@@ -76,3 +82,6 @@ Nếu tiếp tục sửa mã: chạy `python -m unittest discover -v`; build b�
 Sau commit nâng cấp giao diện, kiểm tra `git status --short` sạch; luôn kiểm tra lại khi tiếp nhận. Artifacts ignore dist/build/test-results vẫn tồn tại để dùng/QA, không phải dữ liệu tracked. Tài liệu không tự nhúng hash commit chứa nó; lấy HEAD từ Git. Giới hạn mới: đã mô phỏng Tk100/125/150% và xem ảnh, chưa đổi Windows monitor DPI/per-monitor trên thiết bị thật; title bar native/dialog còn tùy OS và system theme. Edge/Firefox/máy Windows10 sạch chưa kiểm lại; giữ nguyên các giới hạn trước.
 
 Quy trình tiếp nhận: đọc README → PROJECT_CONTEXT → AI_HANDOFF → REQUIREMENTS; kiểm tra git log/status; đọc source; chạy test; xác định phần chưa làm; triển khai theo thứ tự; test; cập nhật tài liệu; tự commit khi hoàn tất giai đoạn. Áp dụng được cho mọi nền tảng AI.
+
+
+

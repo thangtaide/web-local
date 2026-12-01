@@ -1,3 +1,9 @@
+## Build EXE sau khi sửa trạng thái focus — 24/11/2026
+
+PyInstaller 6.22.3 / Python 3.15.2 build thành công bằng `scripts/build_exe.bat` vào `dist/MangaReader/MangaReader.exe`, ghi đè thư mục build chuẩn. Native EXE startup/close smoke: 1 PASS. SHA-256 `app.js` và `reader.js` trong `_internal` khớp source. Giữ toàn bộ thư mục `MangaReader` khi dùng hoặc sao chép.
+## Giữ chế độ ẩn UI khi chuyển chap — 24/11/2026
+
+Router trước đây luôn xóa `focus-mode` ở mỗi lần hash route, kể cả khi chuyển chapter trong reader; do đó F ẩn UI ở chap hiện tại nhưng chap kế tiếp lại hiện UI. `web/js/app.js` nay giữ class khi route đích là reader hợp lệ, và chỉ xóa khi rời reader. Không thêm localStorage setting; trạng thái chỉ theo phiên đọc đang mở. Browser smoke bằng Edge thật trên file:// đã xác minh: F ẩn, ArrowRight/ArrowLeft giữ trạng thái, Escape về danh sách chap khôi phục UI. Pytest/Playwright chưa chạy vì project không có `.venv` và Playwright.
 # Bối cảnh Manga Reader
 
 ## Build đầu ra cố định — 12/11/2026
@@ -96,3 +102,6 @@ Source Python3.10+/Tkinter: từ root `python -m app.manager`, hoặc scripts/st
 Chức năng chưa triển khai ngoài phạm vi bản này: archive ZIP/RAR/CBZ/PDF, tải truyện, sync/backup nhiều máy. Mọi chức năng trong phạm vi đã có mã; không còn lỗi sản phẩm được biết từ test cuối. Còn nghiệm thu môi trường nêu trên. Header ảnh best effort, ảnh lỗi/metadata bất thường có thể thay đổi bố cục ban đầu; browser có giới hạn URI/định dạng riêng. EXE x64 chưa ký số; Windows 10 thật chưa thử (máy QA là Windows 11 Pro build26200). Không cam kết storage trên mọi browser.
 
 Không sửa/di chuyển/xóa/nén ảnh gốc. Không đưa thư viện/settings/library.js/cache/temp/log riêng/build vào Git; fixtures tự sinh. Không push, thay remote, force push, reset hard hoặc xóa dữ liệu không liên quan. Lịch sử bảy giai đoạn và giới hạn nghiệm thu ở AI_HANDOFF/VALIDATION.
+
+
+

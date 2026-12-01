@@ -43,6 +43,8 @@
   const clampWidth = value => Math.min(C.MAX_READER_IMAGE_WIDTH, Math.max(C.MIN_READER_IMAGE_WIDTH, value));
   const savedWidth = read(WIDTH_KEY, null);
   let width = clampWidth(Number.isFinite(savedWidth) && savedWidth > 0 ? savedWidth : C.READER_IMAGE_WIDTH);
+  const mobileQuery = window.matchMedia('(max-width: 768px), (hover: none) and (pointer: coarse)');
+  const isMobile = () => mobileQuery.matches;
   let current = null;
   let saveTimer = null;
   let resizeTimer = null;
@@ -92,7 +94,24 @@
     current.position = anchor();
   }
   function imageName(url) {
-    try { return new URL(url).pathname.split('/').pop(); } catch (_) { return ''; }
+    try { return new URL(url, location.href).pathname.split('/').pop(); } catch (_) { return ''; }
+  }
+  function isNearEdge() {
+    const y = window.scrollY;
+    const maxScroll = Math.max(0, document.documentElement.scrollHeight - window.innerHeight);
+    return y <= 24 || y >= maxScroll - 36;
+  }
+  function updateMobileNav() {
+    if (!current || !current.mobileNav) return;
+    if (!isMobile()) {
+      current.mobileNav.classList.remove('visible');
+      return;
+    }
+    if (current.mobileToggle !== null && Math.abs(window.scrollY - current.mobileToggleY) > 40) {
+      current.mobileToggle = null;
+    }
+    const visible = current.mobileToggle !== null ? current.mobileToggle : isNearEdge();
+    current.mobileNav.classList.toggle('visible', visible);
   }
   function save() {
     clearTimeout(saveTimer);
@@ -226,6 +245,7 @@
     view.restoring = false;
     view.stage.setAttribute('aria-busy', 'false');
     view.position = anchor();
+    updateMobileNav();
     save();
   }
   function render(story, chapterId) {
@@ -238,14 +258,25 @@
     const stage = el('div', {class: 'reader-stage', 'data-route': location.hash.split('?')[0], 'aria-busy': 'true', style: '--reader-width:' + width + 'px;--image-gap:' + Math.max(0, C.IMAGE_GAP) + 'px'});
     const counter = el('span', {class: 'position-counter', 'aria-live': 'off'}, 'Ảnh 1 / ' + chapter.images.length);
     const widthLabel = el('span', {class: 'width-label'}, width + 'px');
-    const focusButton = button('F · Ẩn giao diện', focus, {'aria-pressed': 'false', title: 'Nhấn F lần nữa để hiện lại giao diện'});
+    const focusButton = button('F · Ẩn giao diện', focus, {'aria-pressed': String(document.body.classList.contains('focus-mode')), title: 'Nhấn F lần nữa để hiện lại giao diện'});
     const top = el('header', {class: 'reader-top reader-control'}, el('a', {class: 'button', href: storyRoute(story)}, '← Danh sách tập'), el('div', {class: 'reader-title'}, el('strong', {}, story.name), el('span', {}, chapter.name)), focusButton);
     const left = button('← Tập trước', () => goChapter(-1), {class: 'reader-left reader-control', disabled: chapterIndex === 0});
     const right = button('Tập sau →', () => goChapter(1), {class: 'reader-right reader-control', disabled: chapterIndex === story.chapters.length - 1});
     const bottom = el('footer', {class: 'reader-bottom reader-control'}, counter,
       el('div', {class: 'scroll-tools'}, button('Space ↓', () => scrollByPage(1), {title: 'Cuộn xuống 80% màn hình'}), button('Shift + Space ↑', () => scrollByPage(-1)), button('Home', () => scrollToEdge(false)), button('End', () => scrollToEdge(true))),
       el('div', {class: 'width-tools'}, button('−', () => changeWidth(-1), {'aria-label': 'Giảm chiều rộng (-)'}), widthLabel, button('+', () => changeWidth(1), {'aria-label': 'Tăng chiều rộng (+)'})), el('a', {class: 'escape-link', href: storyRoute(story)}, 'Esc · Danh sách tập'));
-    current = {story, chapter, chapterIndex, stage, pages: [], counter, widthLabel, focusButton, restoring: true, position: null, navigating: false};
+    const mobileBack = button('← Back', () => goChapter(-1), {class: 'mobile-back', disabled: chapterIndex === 0});
+    const mobileList = el('a', {class: 'button mobile-list', href: storyRoute(story)}, 'Danh sách');
+    const mobileNext = button('Next →', () => goChapter(1), {class: 'mobile-next primary', disabled: chapterIndex === story.chapters.length - 1});
+    const mobileNav = el('nav', {class: 'mobile-nav', 'aria-label': 'Điều hướng tập trên điện thoại'}, mobileBack, mobileList, mobileNext);
+    stage.addEventListener('click', () => {
+      if (!current || !isMobile()) return;
+      const shown = current.mobileNav.classList.contains('visible');
+      current.mobileToggle = !shown;
+      current.mobileToggleY = window.scrollY;
+      updateMobileNav();
+    });
+    current = {story, chapter, chapterIndex, stage, pages: [], counter, widthLabel, focusButton, mobileNav, mobileToggle: null, mobileToggleY: 0, restoring: true, position: null, navigating: false};
     chapter.images.forEach((url, index) => {
       const size = chapter.image_sizes?.[index];
       const known = Array.isArray(size) && size.length === 2 && size.every(value => Number.isFinite(value) && value > 0);
@@ -276,7 +307,8 @@
     const note = el('p', {class: 'storage-notice reader-control', role: 'status', hidden: !!storage}, 'Trình duyệt không cho lưu tiến độ. Bạn vẫn có thể đọc bình thường trong phiên này.');
     root.replaceChildren(top, left, right, bottom, note);
     if (chapter.id !== chapterId) root.append(el('p', {class: 'reader-notice reader-control'}, 'Tập trước đã thay đổi hoặc bị xóa. Đang mở tập đầu tiên còn lại.'));
-    root.append(stage, end);
+    root.append(stage, end, mobileNav);
+    updateMobileNav();
     const params = new URLSearchParams(location.hash.split('?')[1] || '');
     let saved = C.SAVE_READING_POSITION && params.get('start') !== '1' ? progress[story.id]?.chapters[chapter.id] : null;
     if (saved?.imageName) {
@@ -292,12 +324,14 @@
   window.addEventListener('scroll', () => {
     if (!current || current.restoring) return;
     current.position = anchor(); updatePosition(current.position);
+    updateMobileNav();
     clearTimeout(saveTimer); saveTimer = setTimeout(save, 180);
   }, {passive: true});
   window.addEventListener('resize', () => {
     if (!current || current.restoring) return;
     const position = current.position;
-    clearTimeout(resizeTimer); resizeTimer = setTimeout(() => {scrollAnchor(position); save();}, 100);
+    updateMobileNav();
+    clearTimeout(resizeTimer); resizeTimer = setTimeout(() => {scrollAnchor(position); updateMobileNav(); save();}, 100);
   });
   window.addEventListener('pagehide', () => {stopSpaceScroll(); save();});
   window.addEventListener('blur', () => {stopSpaceScroll(); save();});

@@ -85,15 +85,16 @@
   }
   function route() {
     if (window.MangaReader) window.MangaReader.leave();
-    document.body.classList.remove('reading', 'focus-mode');
-    window.scrollTo(0, 0);
     let parts;
     try { parts = (location.hash.slice(1).split('?')[0] || '/library').split('/').filter(Boolean).map(decodeURIComponent); }
     catch (_) { parts = ['invalid']; }
     const story = stories.find(item => item.id === parts[1]);
+    const reading = parts[0] === 'read' && story && window.MangaReader;
+    if (!reading) document.body.classList.remove('reading', 'focus-mode');
+    window.scrollTo(0, 0);
     if (!parts.length || parts[0] === 'library') return renderLibrary();
     if (parts[0] === 'story' && story) return renderStory(story);
-    if (parts[0] === 'read' && story && window.MangaReader) return window.MangaReader.render(story, parts[2]);
+    if (reading) return window.MangaReader.render(story, parts[2]);
     root.replaceChildren(el('a', {class: 'back-link', href: '#/library'}, '← Thư viện'), empty('Không tìm thấy nội dung', 'Truyện hoặc tập có thể đã đổi tên. Hãy quay về thư viện.'));
   }
   window.MangaApp = {config, stories, root, el, cover, button, storyRoute, readRoute, route};

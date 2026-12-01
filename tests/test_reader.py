@@ -114,6 +114,27 @@ class ReaderTests(BrowserCase):
         self.page.wait_for_selector('.chapter-link')
         self.assertEqual(self.errors, [])
 
+    def test_focus_mode_is_preserved_when_switching_chapters(self):
+        story, _ = self.open_reader()
+        self.page.keyboard.press('f')
+        self.assertFalse(self.page.locator('.reader-top').is_visible())
+
+        self.page.keyboard.press('ArrowRight'); self.ready()
+        self.assertIn(story['chapters'][1]['id'], self.page.url)
+        self.assertFalse(self.page.locator('.reader-top').is_visible())
+        self.assertFalse(self.page.locator('.reader-bottom').is_visible())
+        self.assertEqual(self.page.locator('.reader-top button').get_attribute('aria-pressed'), 'true')
+
+        self.page.keyboard.press('ArrowLeft'); self.ready()
+        self.assertIn(story['chapters'][0]['id'], self.page.url)
+        self.assertFalse(self.page.locator('.reader-top').is_visible())
+
+        self.page.keyboard.press('Escape')
+        self.page.wait_for_selector('.chapter-link')
+        self.assertNotIn('focus-mode', self.page.locator('body').get_attribute('class'))
+        self.page.locator('.chapter-link').first.click(); self.ready()
+        self.assertTrue(self.page.locator('.reader-top').is_visible())
+
     def test_progress_resume_reload_resize_width_recent_and_per_chapter(self):
         story, chapter = self.open_reader()
         self.save_at_second_image(.42)
@@ -283,9 +304,29 @@ class ReaderTests(BrowserCase):
         self.page.reload()
         self.open_reader()
         self.assertTrue(self.page.locator('.storage-notice').is_visible())
-        self.page.set_viewport_size({'width': 320, 'height': 700})
+        self.assertFalse(self.page.locator('.mobile-nav').is_visible())
+        self.page.set_viewport_size({'width': 390, 'height': 700})
+        self.page.wait_for_timeout(150)
         self.assertTrue(self.page.evaluate('document.documentElement.scrollWidth<=innerWidth'))
-        self.page.keyboard.press('f')
-        self.assertFalse(self.page.locator('.reader-top').is_visible())
-        self.page.keyboard.press('f')
-        self.assertTrue(self.page.locator('.reader-top').is_visible())
+        for selector in ('.reader-top', '.reader-bottom', '.reader-left', '.reader-right', '.chapter-end'):
+            self.assertFalse(self.page.locator(selector).is_visible(), selector)
+        # At top of page: mobile Back/Next is visible; Back is disabled on chapter 1.
+        self.assertTrue(self.page.locator('.mobile-nav').is_visible())
+        self.assertTrue(self.page.locator('.mobile-back').is_disabled())
+        self.assertFalse(self.page.locator('.mobile-next').is_disabled())
+        # Scroll to middle of chapter: mobile nav hides so only images are shown.
+        self.page.evaluate('window.scrollTo(0, 450)')
+        self.page.wait_for_timeout(80)
+        self.assertFalse(self.page.locator('.mobile-nav').is_visible())
+        # Tap on image in middle of chapter: mobile nav appears; tap again: hides.
+        self.page.locator('.reader-page').nth(1).click()
+        self.assertTrue(self.page.locator('.mobile-nav').is_visible())
+        self.page.locator('.reader-page').nth(1).click()
+        self.assertFalse(self.page.locator('.mobile-nav').is_visible())
+        # Scroll to bottom of page: mobile nav appears automatically and Next navigates.
+        self.page.evaluate('window.scrollTo(0, document.documentElement.scrollHeight)')
+        self.page.wait_for_timeout(80)
+        self.assertTrue(self.page.locator('.mobile-nav').is_visible())
+        self.page.locator('.mobile-next').click()
+        self.ready()
+        self.assertFalse(self.page.locator('.mobile-back').is_disabled())
